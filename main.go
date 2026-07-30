@@ -6,10 +6,9 @@ import (
 	"os"
 )
 
-
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
-	for ;; {
+	for {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
 		inputString := scanner.Text()
@@ -22,4 +21,3 @@ func main() {
 
 	}
 }
-

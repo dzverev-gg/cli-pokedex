@@ -1,24 +1,25 @@
 package main
 
 import (
-	"testing"
 	"reflect"
+	"testing"
 )
+
 func TestCleanInput(t *testing.T) {
 	cases := []struct {
-		input string
+		input    string
 		expected []string
 	}{
 		{
-		input: "  hello  world  ",
-		expected: []string{"hello", "world"},
+			input:    "  hello  world  ",
+			expected: []string{"hello", "world"},
 		},
 		{
-			input: "helloworld",
+			input:    "helloworld",
 			expected: []string{"helloworld"},
 		},
 		{
-			input: " Help, Me, Please   ",
+			input:    " Help, Me, Please   ",
 			expected: []string{"help,", "me,", "please"},
 		},
 	}
@@ -36,8 +37,8 @@ func TestCleanInput(t *testing.T) {
 			if !reflect.DeepEqual(expectedWord, word) {
 				t.Errorf("expected: %s, got: %s", expectedWord, word)
 				t.Fail()
+			}
 		}
-		}
-		
+
 	}
 }
