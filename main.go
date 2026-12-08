@@ -11,8 +11,11 @@ func main() {
 	for {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
-		inputString := scanner.Text()
-		command, exists := registry[inputString]
+		inputString := cleanInput(scanner.Text())
+		if len(inputString) == 0 {
+			continue
+		}
+		command, exists := registry[inputString[0]]
 		if exists {
 			command.callback()
 		} else {
