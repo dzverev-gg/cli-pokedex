@@ -1,8 +1,9 @@
 package main
 
 import (
-	"fmt"
 	"os"
+	"fmt"
+	"bufio"
 	"strings"
 )
 
@@ -21,19 +22,35 @@ type cliCommand struct {
 
 var registry map[string]cliCommand
 
-func commandExit() error {
-	fmt.Println("Closing the Pokedex... Goodbye!")
-	os.Exit(0)
-	return nil
-}
+func startRepl() error {
 
-func commandHelp() error {
-	fmt.Print("Welcome to the Pokedex!\n")
-	fmt.Print("Usage: \n\n")
-	for name, details := range registry {
-		fmt.Printf("%s: %s\n", name, details.description)
+	scanner := bufio.NewScanner(os.Stdin)
+	for {
+		fmt.Print("Pokedex > ")
+		stringReturned := scanner.Scan()
+		if scanner.Err() != nil {
+			return scanner.Err()
+		}
+		if !stringReturned {
+			fmt.Println("EOF received, exiting the program." )
+			os.Exit(0)
+		}
+		inputString := cleanInput(scanner.Text())
+		if len(inputString) == 0 {
+			continue
+		}
+		command, exists := registry[inputString[0]]
+		if exists {
+			err := command.callback()
+			if err != nil {
+				fmt.Println(err)
+				continue
+			}
+		} else {
+			fmt.Print("Unknown command \n")
+		}
+
 	}
-	return nil
 }
 
 func init() {
