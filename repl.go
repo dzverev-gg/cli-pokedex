@@ -1,9 +1,9 @@
 package main
 
 import (
-	"os"
-	"fmt"
 	"bufio"
+	"fmt"
+	"os"
 	"strings"
 )
 
@@ -17,13 +17,14 @@ func cleanInput(text string) []string {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
 }
 
-var registry map[string]cliCommand
+type config struct {
+	registry map[string]cliCommand
+}
 
-func startRepl() error {
-
+func startRepl(cfg *config) error {
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
@@ -32,16 +33,16 @@ func startRepl() error {
 			return scanner.Err()
 		}
 		if !stringReturned {
-			fmt.Println("EOF received, exiting the program." )
+			fmt.Println("EOF received, exiting the program.")
 			os.Exit(0)
 		}
 		inputString := cleanInput(scanner.Text())
 		if len(inputString) == 0 {
 			continue
 		}
-		command, exists := registry[inputString[0]]
+		command, exists := cfg.registry[inputString[0]]
 		if exists {
-			err := command.callback()
+			err := command.callback(cfg)
 			if err != nil {
 				fmt.Println(err)
 				continue
@@ -50,20 +51,5 @@ func startRepl() error {
 			fmt.Print("Unknown command \n")
 		}
 
-	}
-}
-
-func init() {
-	registry = map[string]cliCommand{
-		"exit": {
-			name:        "exit",
-			description: "Exit the Pokedex",
-			callback:    commandExit,
-		},
-		"help": {
-			name:        "help",
-			description: "Displays a help message",
-			callback:    commandHelp,
-		},
 	}
 }
